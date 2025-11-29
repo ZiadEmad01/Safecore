@@ -26,7 +26,11 @@ class _MainLayoutState extends State<MainLayout> {
   @override
   Widget build(BuildContext context) {
     List<Widget> Screens = [
-      Homescreen(),
+      Homescreen(
+        gotoScan: (){
+          changeTab(1);
+        },
+      ),
       ScanScreen(
         onScanCompleted: () {
 

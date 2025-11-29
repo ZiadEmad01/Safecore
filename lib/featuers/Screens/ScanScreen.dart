@@ -1,7 +1,10 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:http/http.dart' as http;
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:lottie/lottie.dart';
 import 'package:secu/core/ui_dilog/UI_Dilog.dart';
 import '../../core/Colors_Manager/Colors_Manager.dart';
 
@@ -24,6 +27,7 @@ class ScanScreenState extends State<ScanScreen> {
 
     if (result != null && result.files.isNotEmpty) {
       final fileName = result.files.first.name;
+      final filePath = result.files.first.path!; // <— مهم للفحص الحقيقي
 
       setState(() {
         selectedFileName = fileName;
@@ -31,18 +35,54 @@ class ScanScreenState extends State<ScanScreen> {
 
       showLoadingAnimation();
       await Future.delayed(const Duration(seconds: 5));
-      bool isSafe = await scanFile(fileName);
+      bool isSafe = await scanFile(filePath);
 
       Navigator.of(context).pop();
+
       ScanScreenState.lastScannedFile = fileName;
       ScanScreenState.lastScanSafety = isSafe;
 
       widget.onScanCompleted?.call();
     }
   }
+  Future<bool> scanFile(String path) async {
+    const String apiKey = "81e3ae0d70b4be7169cd9b43abbc22a633f4ed2d62d8843bad0f4702af5f7f15";
 
-  Future<bool> scanFile(String file) async {
-    return file.length % 2 == 0;
+    final file = File(path);
+    final fileBytes = await file.readAsBytes();
+
+    final uploadUrl = Uri.parse("https://www.virustotal.com/api/v3/files");
+
+    final uploadReq = http.MultipartRequest("POST", uploadUrl)
+      ..headers["x-apikey"] = apiKey
+      ..files.add(http.MultipartFile.fromBytes(
+        "file",
+        fileBytes,
+        filename: path.split('/').last,
+      ));
+
+    final uploadRes = await uploadReq.send();
+    final uploadJson = jsonDecode(await uploadRes.stream.bytesToString());
+
+    final analysisId = uploadJson["data"]["id"];
+    final analysisUrl =
+    Uri.parse("https://www.virustotal.com/api/v3/analyses/$analysisId");
+
+    await Future.delayed(const Duration(seconds: 6));
+
+    final resultRes = await http.get(
+      analysisUrl,
+      headers: {"x-apikey": apiKey},
+    );
+
+    final resultJson = jsonDecode(resultRes.body);
+
+    final stats = resultJson["data"]["attributes"]["stats"];
+
+    final malicious = stats["malicious"];
+    final suspicious = stats["suspicious"];
+
+    return (malicious == 0 && suspicious == 0);
   }
 
   void showLoadingAnimation() {

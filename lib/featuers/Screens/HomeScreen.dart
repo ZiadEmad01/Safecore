@@ -8,7 +8,8 @@ import 'package:secu/featuers/Screens/ScanScreen.dart';
 import '../../core/Image_Manager/Image_Manager.dart';
 
 class Homescreen extends StatelessWidget {
-   Homescreen({super.key});
+   Homescreen({super.key, this.gotoScan});
+   final VoidCallback? gotoScan;
   bool safe=ScanScreenState.lastScanSafety?? true;
   @override
   Widget build(BuildContext context) {
@@ -49,7 +50,7 @@ class Homescreen extends StatelessWidget {
 
           GestureDetector(
             onTap: () {
-              Navigator.pushNamed(context, RouteManager.scan);
+              gotoScan?.call();
             },
             child: Container(
               padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 30.w),
@@ -82,7 +83,7 @@ class Homescreen extends StatelessWidget {
 
           Text(ScanScreenState.lastScannedFile.toString()),
 
-          Text(safe?"Safe":"Not Safe"),
+          Text(safe?"Safe":"UnSafe"),
         ],
       ),
     ),
