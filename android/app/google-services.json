@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "439723926120",
+    "project_id": "safecore-58d96",
+    "storage_bucket": "safecore-58d96.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:439723926120:android:5de0fc6ad0a502665851dd",
+        "android_client_info": {
+          "package_name": "com.example.secu"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkK2cIEmA9_HRprLouEIwN703kK0-xQO4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
